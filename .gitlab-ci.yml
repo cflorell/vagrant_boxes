@@ -1,5 +1,11 @@
 stages:
   - build
+  - notify
+
+include:
+  - project: cf_homelab/gitlab-profile
+    file: /ci/notify-pipeline-failure.yml
+    ref: main
 
 .build_vagrant_box:
   stage: build
@@ -29,3 +35,8 @@ build_ubuntu:
   script:
     - source ./build_ubuntu.sh
     - if [ "$CI_COMMIT_BRANCH" = "main" ]; then ./publish_box.sh; fi
+
+notify_pipeline_failure:
+  extends: .notify_pipeline_failure
+  tags:
+    - ansible
